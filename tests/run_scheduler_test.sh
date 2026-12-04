@@ -15,7 +15,6 @@ extra_args=("$@")
 runner_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 program_bin="${PROGRAM:-${SCHSIM_BIN:-}}"
-echo "program_bin is $program_bin where PROGRAM=${PROGRAM} and SCHISM_BIN=${SCHISM_BIN}" >&2
 if [ -z "$program_bin" ]; then
   echo "No simulator configured." >&2
   echo "Set PROGRAM or SCHSIM_BIN to an executable path." >&2
