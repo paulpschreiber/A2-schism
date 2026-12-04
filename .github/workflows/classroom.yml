@@ -8,8 +8,8 @@ permissions:
   actions: read
   contents: read
 env:
-  PROGRAM: "./schism"
-  SCHSIM_BIN: "./schism"
+  PROGRAM: ${{ vars.PROGRAM }}
+  SCHSIM_BIN: ${{ vars.SCHISM_BIN }}
 jobs:
   run-autograding-tests:
     runs-on: ubuntu-latest
