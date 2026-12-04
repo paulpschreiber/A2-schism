@@ -24,6 +24,6 @@ $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
 clean:
-	rm -rf $(BUILD_DIR) $(TARGET) $(TARGET).exe
+	rm -rf $(BUILD_DIR) $(TARGET) $(TARGET)
 
 -include $(DEPS)

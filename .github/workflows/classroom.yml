@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     if: github.actor != 'github-classroom[bot]'
     env:
-      PROGRAM: './schism.exe'
-      SCHSIM_BIN: './schism.exe'
+      PROGRAM: './schism'
+      SCHSIM_BIN: './schism'
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
@@ -22,7 +22,7 @@ jobs:
       uses: classroom-resources/autograding-command-grader@v1
       with:
         test-name: input1-ff
-        setup-command: ''
+        setup-command: 'make all'
         command: bash ./tests/input1/FF.test
         timeout: 1
         max-score: 1
@@ -31,7 +31,7 @@ jobs:
       uses: classroom-resources/autograding-command-grader@v1
       with:
         test-name: input1-sp
-        setup-command: ''
+        setup-command: 'make all'
         command: bash ./tests/input1/SP.test
         timeout: 1
         max-score: 1
@@ -40,7 +40,7 @@ jobs:
       uses: classroom-resources/autograding-command-grader@v1
       with:
         test-name: input1-sr
-        setup-command: ''
+        setup-command: 'make all'
         command: bash ./tests/input1/SR.test
         timeout: 1
         max-score: 1
@@ -49,7 +49,7 @@ jobs:
       uses: classroom-resources/autograding-command-grader@v1
       with:
         test-name: input1-hr
-        setup-command: ''
+        setup-command: 'make all'
         command: bash ./tests/input1/HR.test
         timeout: 1
         max-score: 1
@@ -58,7 +58,7 @@ jobs:
       uses: classroom-resources/autograding-command-grader@v1
       with:
         test-name: input1-rrq1
-        setup-command: ''
+        setup-command: 'make all'
         command: bash ./tests/input1/RR-q1.test
         timeout: 1
         max-score: 1
@@ -67,7 +67,7 @@ jobs:
       uses: classroom-resources/autograding-command-grader@v1
       with:
         test-name: input1-rrq4
-        setup-command: ''
+        setup-command: 'make all'
         command: bash ./tests/input1/RR-q4.test
         timeout: 1
         max-score: 1
