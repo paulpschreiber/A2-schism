@@ -7,13 +7,13 @@ permissions:
   checks: write
   actions: read
   contents: read
+env:
+  PROGRAM: "./schism"
+  SCHSIM_BIN: "./schism"
 jobs:
   run-autograding-tests:
     runs-on: ubuntu-latest
     if: github.actor != 'github-classroom[bot]'
-    env:
-      PROGRAM: "./schism"
-      SCHSIM_BIN: "./schism"
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
@@ -22,8 +22,8 @@ jobs:
       uses: classroom-resources/autograding-command-grader@v1
       with:
         test-name: input1-ff
-        setup-command: ''
-        command: make all && bash ./tests/input1/FF.test
+        setup-command: 'make all'
+        command: bash ./tests/input1/FF.test
         timeout: 1
         max-score: 1
     - name: Input 1 Shortest Process Next
@@ -31,8 +31,8 @@ jobs:
       uses: classroom-resources/autograding-command-grader@v1
       with:
         test-name: input1-sp
-        setup-command: ''
-        command: make all && bash ./tests/input1/SP.test
+        setup-command: 'make all'
+        command: bash ./tests/input1/SP.test
         timeout: 1
         max-score: 1
     - name: Input 1 Shortest Remaining Time
@@ -40,8 +40,8 @@ jobs:
       uses: classroom-resources/autograding-command-grader@v1
       with:
         test-name: input1-sr
-        setup-command: ''
-        command: make all && bash ./tests/input1/SR.test
+        setup-command: 'make all'
+        command: bash ./tests/input1/SR.test
         timeout: 1
         max-score: 1
     - name: Input 1 Highest Response Ratio Next
@@ -49,8 +49,8 @@ jobs:
       uses: classroom-resources/autograding-command-grader@v1
       with:
         test-name: input1-hr
-        setup-command: ''
-        command: make all && bash ./tests/input1/HR.test
+        setup-command: 'make all'
+        command: bash ./tests/input1/HR.test
         timeout: 1
         max-score: 1
     - name: Input 1 Round Robin Q1
@@ -58,8 +58,8 @@ jobs:
       uses: classroom-resources/autograding-command-grader@v1
       with:
         test-name: input1-rrq1
-        setup-command: ''
-        command: make all && bash ./tests/input1/RR-q1.test
+        setup-command: 'make all'
+        command: bash ./tests/input1/RR-q1.test
         timeout: 1
         max-score: 1
     - name: Input 1 Round Robin Q4
@@ -67,8 +67,8 @@ jobs:
       uses: classroom-resources/autograding-command-grader@v1
       with:
         test-name: input1-rrq4
-        setup-command: ''
-        command: make all && bash ./tests/input1/RR-q4.test
+        setup-command: 'make all'
+        command: bash ./tests/input1/RR-q4.test
         timeout: 1
         max-score: 1
     - name: Autograding Reporter
