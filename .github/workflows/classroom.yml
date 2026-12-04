@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     if: github.actor != 'github-classroom[bot]'
     env:
-      PROGRAM: './schism'
-      SCHSIM_BIN: './schism'
+      PROGRAM: ${{ vars.PROGRAM }}
+      SCHSIM_BIN: ${{ vars.SCHISM_BIN }}
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
