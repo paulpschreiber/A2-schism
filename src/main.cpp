@@ -175,14 +175,21 @@ void printCycle(int clock,
 }
 
 // Decides whether the running process should give up the CPU this cycle.
-bool shouldPreempt(SchedulerType type, const CPU& cpu, const ReadyQueue& ready, int clock) {
+// returning holds processes back from I/O this cycle that are not in the Ready Queue yet.
+bool shouldPreempt(SchedulerType type, const CPU& cpu, const ReadyQueue& ready,
+                   const std::vector<Process*>& returning, int clock) {
     switch (type) {
         case SchedulerType::RR:
         case SchedulerType::FB:
             return cpu.quantumExpired();
         case SchedulerType::SR: {
+            int running = cpu.current()->remainingTime;
             Process* next = ready.peek(clock);
-            return next != nullptr && next->remainingTime < cpu.current()->remainingTime;
+            if (next != nullptr && next->remainingTime < running) return true;
+            for (const Process* process : returning) {
+                if (process->remainingTime < running) return true;
+            }
+            return false;
         }
         default:
             return false;
@@ -227,33 +234,38 @@ int main(int argc, char** argv) {
         // 1. New arrivals enter the Ready Queue.
         for (Process* process : arrival.popArrived(clock)) ready.push(process, clock);
 
-        // 2. Processes whose I/O finished return to the Ready Queue.
-        for (Process* process : io.popCompleted()) ready.push(process, clock);
+        // 2. Processes whose I/O finished leave the I/O Wait Queue.
+        std::vector<Process*> returning = io.popCompleted();
 
         // 3. The running process finishes, blocks for I/O, or is preempted.
+        //    A preempted process re-enters the Ready Queue ahead of processes back from I/O.
         if (!cpu.isIdle()) {
             if (cpu.isFinished()) {
                 finish.add(cpu.unload(), clock);
             } else if (cpu.needsIO()) {
                 io.add(cpu.unload());
-            } else if (shouldPreempt(options.type, cpu, ready, clock)) {
+            } else if (shouldPreempt(options.type, cpu, ready, returning, clock)) {
+                bool othersWaiting = !ready.empty() || !returning.empty();
                 Process* preempted = cpu.unload();
                 // Feedback only demotes a process when another one is waiting.
-                if (options.type == SchedulerType::FB && !ready.empty() && preempted->priorityLevel < levels - 1)
+                if (options.type == SchedulerType::FB && othersWaiting && preempted->priorityLevel < levels - 1)
                     ++preempted->priorityLevel;
                 ready.push(preempted, clock);
             }
         }
 
-        // 4. An idle CPU takes the next process chosen by the scheduler.
+        // 4. Processes back from I/O join the Ready Queue.
+        for (Process* process : returning) ready.push(process, clock);
+
+        // 5. An idle CPU takes the next process chosen by the scheduler.
         if (cpu.isIdle() && !ready.empty()) cpu.load(ready.select(clock));
 
         if (options.verbose) printCycle(clock, processes, cpu, arrival, ready, io);
 
-        // 5. Everything is done once no process is left anywhere.
+        // 6. Everything is done once no process is left anywhere.
         if (cpu.isIdle() && arrival.empty() && ready.empty() && io.empty()) break;
 
-        // 6. Advance one cycle.
+        // 7. Advance one cycle.
         ready.tick();
         io.tick();
         cpu.tick();

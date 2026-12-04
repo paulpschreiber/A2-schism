@@ -1,42 +1,57 @@
 #include "cpu.h"
 
-CPU::CPU(SchedulerType /*type*/, int /*quantum*/) {
+CPU::CPU(SchedulerType type, int quantum)
+    : type(type), quantum(quantum), cycle(0), running(nullptr) {
 }
 
-void CPU::load(Process* /*process*/) {
+void CPU::load(Process* process) {
+    running = process;
+    if (running == nullptr) return;
+    running->sliceUsed = 0;
+    if (running->startTime < 0) running->startTime = cycle;
 }
 
 Process* CPU::unload() {
-    return nullptr;
+    Process* process = running;
+    running = nullptr;
+    return process;
 }
 
 void CPU::tick() {
+    if (running != nullptr) {
+        --running->remainingTime;
+        ++running->sliceUsed;
+    }
+    ++cycle;
 }
 
 int CPU::clock() const {
-    return 0;
+    return cycle;
 }
 
 Process* CPU::current() const {
-    return nullptr;
+    return running;
 }
 
 bool CPU::isIdle() const {
-    return true;
+    return running == nullptr;
 }
 
 bool CPU::isFinished() const {
-    return false;
+    return running != nullptr && running->isDone();
 }
 
 bool CPU::needsIO() const {
-    return false;
+    return running != nullptr && running->needsIO();
 }
 
 bool CPU::quantumExpired() const {
-    return false;
+    if (running == nullptr || !usesQuantum(type)) return false;
+    return running->sliceUsed >= quantumFor(running->priorityLevel);
 }
 
-int CPU::quantumFor(int /*level*/) const {
-    return 0;
+int CPU::quantumFor(int level) const {
+    // FB with -q 2 is the book's q = 2^i: each lower level doubles the slice.
+    if (type == SchedulerType::FB && quantum == 2) return 1 << level;
+    return quantum;
 }

@@ -18,7 +18,8 @@ public:
     void push(Process* process, int clock);
 
     // Removes and returns the next process to run, or nullptr if empty.
-    //   FF/RR: front of the queue
+    //   FF:    earliest arrivalTime
+    //   RR:    front of the queue
     //   SP:    shortest serviceTime
     //   SR:    shortest remainingTime
     //   HR:    highest (wait + service) / service
